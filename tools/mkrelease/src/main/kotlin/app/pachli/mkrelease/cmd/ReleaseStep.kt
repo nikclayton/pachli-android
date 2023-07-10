@@ -1,39 +1,39 @@
 /*
- * Copyright 2023 Tusky Contributors
+ * Copyright 2023 Pachli Association
  *
- * This file is a part of Tusky.
+ * This file is a part of Pachli.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License as published by the Free Software Foundation; either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tusky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * Pachli is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tusky; if not,
+ * You should have received a copy of the GNU General Public License along with Pachli; if not,
  * see <http://www.gnu.org/licenses>.
  */
 
-package app.tusky.mkrelease.cmd
+package app.pachli.mkrelease.cmd
 
-import app.tusky.mkrelease.Config
-import app.tusky.mkrelease.DelegatingCredentialsProvider
-import app.tusky.mkrelease.GitHubPullRequest
-import app.tusky.mkrelease.PasswordCredentialsProvider
-import app.tusky.mkrelease.ReleaseSpec
-import app.tusky.mkrelease.SPEC_FILE
-import app.tusky.mkrelease.T
-import app.tusky.mkrelease.TuskyVersion
-import app.tusky.mkrelease.confirm
-import app.tusky.mkrelease.createFastlaneFromChangelog
-import app.tusky.mkrelease.ensureClean
-import app.tusky.mkrelease.ensureRepo
-import app.tusky.mkrelease.getChangelog
-import app.tusky.mkrelease.getGradle
-import app.tusky.mkrelease.hasBranch
-import app.tusky.mkrelease.info
-import app.tusky.mkrelease.message
+import app.pachli.mkrelease.Config
+import app.pachli.mkrelease.DelegatingCredentialsProvider
+import app.pachli.mkrelease.GitHubPullRequest
+import app.pachli.mkrelease.PachliVersion
+import app.pachli.mkrelease.PasswordCredentialsProvider
+import app.pachli.mkrelease.ReleaseSpec
+import app.pachli.mkrelease.SPEC_FILE
+import app.pachli.mkrelease.T
+import app.pachli.mkrelease.confirm
+import app.pachli.mkrelease.createFastlaneFromChangelog
+import app.pachli.mkrelease.ensureClean
+import app.pachli.mkrelease.ensureRepo
+import app.pachli.mkrelease.getChangelog
+import app.pachli.mkrelease.getGradle
+import app.pachli.mkrelease.hasBranch
+import app.pachli.mkrelease.info
+import app.pachli.mkrelease.message
 import com.android.builder.model.v2.models.AndroidDsl
 import com.github.ajalt.clikt.core.UsageError
 import com.github.ajalt.clikt.output.TermUi
@@ -82,16 +82,16 @@ object EnsureCleanReleaseSpec : ReleaseStep() {
 }
 
 /**
- * Prepares the copy of the Tusky repository fork.
+ * Prepares the copy of the Pachli repository fork.
  *
  * - Ensures repo exists, is checked out, and clean.
  * - Sets upstream remote
  */
 @Serializable
-object PrepareTuskyForkRepository : ReleaseStep() {
+object PreparePachliForkRepository : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec? {
         val repo = config.repositoryFork
-        val root = config.tuskyForkRoot
+        val root = config.pachliForkRoot
 
         val git = ensureRepo(repo.gitUrl, root)
             .also { it.ensureClean() }
@@ -163,7 +163,7 @@ object PrepareTuskyForkRepository : ReleaseStep() {
 object GetCurrentAppVersion : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec {
         val repo = config.repositoryFork
-        val root = config.tuskyForkRoot
+        val root = config.pachliForkRoot
 
         ensureRepo(repo.gitUrl, root)
             .also { it.ensureClean() }
@@ -175,7 +175,7 @@ object GetCurrentAppVersion : ReleaseStep() {
                 ?: throw UsageError("No versionCode in Gradle config")
             val versionName = androidDsl.defaultConfig.versionName
                 ?: throw UsageError("No versionName in Gradle config")
-            TuskyVersion.from(versionName, versionCode)
+            PachliVersion.from(versionName, versionCode)
                 ?: throw UsageError("Could not parse '$versionName' as release version")
         }
 
@@ -188,13 +188,13 @@ object GetCurrentAppVersion : ReleaseStep() {
 }
 
 /**
- * @throws if [ReleaseSpec.prevVersion] is not a [TuskyVersion.Beta]
+ * @throws if [ReleaseSpec.prevVersion] is not a [PachliVersion.Beta]
  */
 @Serializable
 object ConfirmCurrentVersionIsBeta : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec? {
-        if (spec.prevVersion !is TuskyVersion.Beta) {
-            throw UsageError("Current Tusky version is not a beta")
+        if (spec.prevVersion !is PachliVersion.Beta) {
+            throw UsageError("Current Pachli version is not a beta")
         }
 
         T.success("Current version (${spec.prevVersion}) is a beta")
@@ -214,7 +214,7 @@ object SetNextVersionAsBeta : ReleaseStep() {
 @Serializable
 object SetNextVersionAsRelease : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec {
-        val releaseVersion = (spec.prevVersion as TuskyVersion.Beta).release()
+        val releaseVersion = (spec.prevVersion as PachliVersion.Beta).release()
         T.success("Release version is $releaseVersion")
         return spec.copy(thisVersion = releaseVersion)
     }
@@ -226,7 +226,7 @@ class BranchExists(message: String) : Throwable(message)
 object CreateReleaseBranch : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec? {
         val repo = config.repositoryFork
-        val root = config.tuskyForkRoot
+        val root = config.pachliForkRoot
 
         val git = ensureRepo(repo.gitUrl, root)
             .also { it.ensureClean() }
@@ -258,7 +258,7 @@ class BranchMissing(message: String) : Exception(message)
 object UpdateFilesForRelease : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec? {
         val repo = config.repositoryFork
-        val root = config.tuskyForkRoot
+        val root = config.pachliForkRoot
 
         val git = ensureRepo(repo.gitUrl, root)
             .also { it.ensureClean() }
@@ -295,7 +295,7 @@ object UpdateFilesForRelease : ReleaseStep() {
         // Add entry to CHANGELOG.md
         // No good third-party libraries for parsing Markdown to an AST **and then manipulating
         // that tree**, so add the new block by hand
-        val ChangelogFile = File(config.tuskyForkRoot, "CHANGELOG.md")
+        val ChangelogFile = File(config.pachliForkRoot, "CHANGELOG.md")
         val tmpFile = createTempFile().toFile()
         val w = tmpFile.printWriter()
         ChangelogFile.useLines { lines ->
@@ -337,13 +337,13 @@ object UpdateFilesForRelease : ReleaseStep() {
 
         T.info("- Edit CHANGELOG.md for this release")
         T.muted("  To see what's changed between this release and the last,")
-        T.muted("  https://github.com/tuskyapp/Tusky/compare/${spec.prevVersion.versionTag()}...develop")
+        T.muted("  https://github.com/pachli/pachli-android/compare/${spec.prevVersion.versionTag()}...develop")
         TermUi.editFile(ChangelogFile.toString())
 
         // TODO: Check the "ENTER NEW LOG HERE" string has been removed
 
         // Pull out the new lines from the changelog
-        val fastlaneFile = spec.fastlaneFile(config.tuskyForkRoot)
+        val fastlaneFile = spec.fastlaneFile(config.pachliForkRoot)
         createFastlaneFromChangelog(ChangelogFile, fastlaneFile, spec.thisVersion.versionName())
 
         git.add()
@@ -395,7 +395,7 @@ object UpdateFilesForRelease : ReleaseStep() {
         // Push
         T.info("- Pushing changes to ${config.repositoryFork.githubUrl}")
         git.push()
-            .setCredentialsProvider(DelegatingCredentialsProvider(config.tuskyForkRoot.toPath()))
+            .setCredentialsProvider(DelegatingCredentialsProvider(config.pachliForkRoot.toPath()))
             .setRemote("origin")
             .setRefSpecs(RefSpec("$branch:$branch"))
             .info()
@@ -507,14 +507,14 @@ object WaitForPullRequestMerged : ReleaseStep() {
 }
 
 /**
- * Merge the Tusky `develop` branch in to the `main` branch. This happens on a
+ * Merge the Pachli `develop` branch in to the `main` branch. This happens on a
  * clone of the primary repository, not a fork.
  */
 @Serializable
 object MergeDevelopToMain : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec? {
         val repo = config.repositoryMain
-        val root = config.tuskyMainRoot
+        val root = config.pachliMainRoot
 
         val pullRequest = spec.pullRequest
             ?: throw UsageError("pullRequest is null, but should not be")
@@ -590,7 +590,7 @@ object MergeDevelopToMain : ReleaseStep() {
 object TagMainAsRelease : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec? {
         val repo = config.repositoryMain
-        val root = config.tuskyMainRoot
+        val root = config.pachliMainRoot
         val git = ensureRepo(repo.gitUrl, root).also { it.ensureClean() }
 
         git.checkout().setName("main").info().call()
@@ -610,11 +610,11 @@ object TagMainAsRelease : ReleaseStep() {
 object PushTaggedMain : ReleaseStep() {
     override fun run(config: Config, spec: ReleaseSpec): ReleaseSpec? {
         val repo = config.repositoryMain
-        val root = config.tuskyMainRoot
+        val root = config.pachliMainRoot
         val git = ensureRepo(repo.gitUrl, root).also { it.ensureClean() }
 
         git.push()
-            .setCredentialsProvider(DelegatingCredentialsProvider(config.tuskyMainRoot.toPath()))
+            .setCredentialsProvider(DelegatingCredentialsProvider(config.pachliMainRoot.toPath()))
             .setProgressMonitor(TextProgressMonitor())
             .setPushAll()
             .setPushTags()
@@ -634,7 +634,7 @@ object CreateGithubRelease : ReleaseStep() {
 
         val thisVersion = spec.thisVersion ?: throw UsageError("spec.thisVersion is null!")
 
-        val changeLogFile = File(config.tuskyMainRoot, "CHANGELOG.md")
+        val changeLogFile = File(config.pachliMainRoot, "CHANGELOG.md")
         val changes = getChangelog(changeLogFile, thisVersion.versionName())
 
         val repo = github.getRepository(
@@ -645,7 +645,7 @@ object CreateGithubRelease : ReleaseStep() {
             .name(spec.githubReleaseName())
             .body(changes)
             .draft(true)
-            .prerelease(thisVersion !is TuskyVersion.Release)
+            .prerelease(thisVersion !is PachliVersion.Release)
             .makeLatest(GHReleaseBuilder.MakeLatest.FALSE)
             .create()
 
@@ -688,7 +688,7 @@ API access requires @connyduck permission to set up, so not automated yet
 6. Paste in the following release notes
 
 -------- 8< -------- 8< -------- 8< cut here -------- 8< -------- 8< --------
-${spec.fastlaneFile(config.tuskyMainRoot).readLines().joinToString("\n")}
+${spec.fastlaneFile(config.pachliMainRoot).readLines().joinToString("\n")}
 -------- 8< -------- 8< -------- 8< cut here -------- 8< -------- 8< --------
 
 7. Click 'Next'
@@ -793,14 +793,14 @@ object FinalizeGithubRelease : ReleaseStep() {
             ?: throw UsageError("Could not find Github release for tag ${spec.releaseTag()}")
 
         val makeLatest = when (thisVersion) {
-            is TuskyVersion.Beta -> GHReleaseBuilder.MakeLatest.FALSE
-            is TuskyVersion.Release -> GHReleaseBuilder.MakeLatest.TRUE
+            is PachliVersion.Beta -> GHReleaseBuilder.MakeLatest.FALSE
+            is PachliVersion.Release -> GHReleaseBuilder.MakeLatest.TRUE
         }
 
         release.update()
             .draft(false)
             .makeLatest(makeLatest)
-            .prerelease(thisVersion !is TuskyVersion.Release)
+            .prerelease(thisVersion !is PachliVersion.Release)
             .update()
 
         T.success("Release has been undrafted")
@@ -918,7 +918,7 @@ object ModifyFDroidYaml : ReleaseStep() {
             .info()
             .call()
 
-        val metadataPath = "metadata/com.keylesspalace.tusky.yml"
+        val metadataPath = "metadata/app.pachli.yml"
 
         // Parsing the YAML in to a data class, amending the data, and then
         // writing it back out is problematic for a few reasons:
@@ -967,7 +967,7 @@ object ModifyFDroidYaml : ReleaseStep() {
             }
         }
 
-        val commitMsg = "Tusky ${thisVersion.versionName()} (${thisVersion.versionCode})"
+        val commitMsg = "Pachli ${thisVersion.versionName()} (${thisVersion.versionCode})"
         git.commit()
             .setMessage(commitMsg)
             .setSign(null)

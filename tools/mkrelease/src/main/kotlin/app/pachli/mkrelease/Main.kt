@@ -1,27 +1,27 @@
 /*
- * Copyright 2023 Tusky Contributors
+ * Copyright 2023 Pachli Association
  *
- * This file is a part of Tusky.
+ * This file is a part of Pachli.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License as published by the Free Software Foundation; either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tusky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * Pachli is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tusky; if not,
+ * You should have received a copy of the GNU General Public License along with Pachli; if not,
  * see <http://www.gnu.org/licenses>.
  */
 
-package app.tusky.mkrelease
+package app.pachli.mkrelease
 
-import app.tusky.mkrelease.cmd.BetaRelease
-import app.tusky.mkrelease.cmd.FinalRelease
-import app.tusky.mkrelease.cmd.Init
-import app.tusky.mkrelease.cmd.StartRelease
-import app.tusky.mkrelease.cmd.State
+import app.pachli.mkrelease.cmd.BetaRelease
+import app.pachli.mkrelease.cmd.FinalRelease
+import app.pachli.mkrelease.cmd.Init
+import app.pachli.mkrelease.cmd.StartRelease
+import app.pachli.mkrelease.cmd.State
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.findOrSetObject
 import com.github.ajalt.clikt.core.subcommands

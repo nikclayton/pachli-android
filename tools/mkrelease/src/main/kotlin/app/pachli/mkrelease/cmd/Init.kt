@@ -1,29 +1,29 @@
 /*
- * Copyright 2023 Tusky Contributors
+ * Copyright 2023 Pachli Association
  *
- * This file is a part of Tusky.
+ * This file is a part of Pachli.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License as published by the Free Software Foundation; either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tusky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * Pachli is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tusky; if not,
+ * You should have received a copy of the GNU General Public License along with Pachli; if not,
  * see <http://www.gnu.org/licenses>.
  */
 
-package app.tusky.mkrelease.cmd
+package app.pachli.mkrelease.cmd
 
-import app.tusky.mkrelease.CONFIG_FILE
-import app.tusky.mkrelease.Config
-import app.tusky.mkrelease.GitHubRepository
-import app.tusky.mkrelease.GitlabRepository
-import app.tusky.mkrelease.GlobalFlags
-import app.tusky.mkrelease.T
-import app.tusky.mkrelease.ensureRepo
+import app.pachli.mkrelease.CONFIG_FILE
+import app.pachli.mkrelease.Config
+import app.pachli.mkrelease.GitHubRepository
+import app.pachli.mkrelease.GitlabRepository
+import app.pachli.mkrelease.GlobalFlags
+import app.pachli.mkrelease.T
+import app.pachli.mkrelease.ensureRepo
 import com.github.ajalt.clikt.completion.CompletionCandidates
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.UsageError
@@ -39,7 +39,7 @@ import java.io.File
 class Init : CliktCommand() {
     private val globalFlags by requireObject<GlobalFlags>()
 
-    private val appRepoFork by option().convert { GitHubRepository.from(it) }.prompt("URL of your fork of the Tusky repo")
+    private val appRepoFork by option().convert { GitHubRepository.from(it) }.prompt("URL of your fork of the Pachli repo")
     private val fdroidRepoFork by option().convert { GitlabRepository.from(it) }.prompt("URL of your fork of the F-Droid repo")
     private val workRoot by option(completionCandidates = CompletionCandidates.Path).file().prompt()
 
@@ -63,10 +63,10 @@ class Init : CliktCommand() {
             throw UsageError("${appRepoFork.githubUrl} is not a fork of another repository!")
         }
 
-        // Clone the Tusky repo
-        val tuskyForkRoot = File(workRoot, "tusky")
-        T.info("cloning $appRepoFork in to $tuskyForkRoot")
-        ensureRepo(appRepoFork.gitUrl, tuskyForkRoot)
+        // Clone the Pachli repo
+        val pachliForkRoot = File(workRoot, "pachli")
+        T.info("cloning $appRepoFork in to $pachliForkRoot")
+        ensureRepo(appRepoFork.gitUrl, pachliForkRoot)
 
         val fdroidForkRoot = File(workRoot, "fdroiddata")
         T.info("cloning $fdroidRepoFork in to $fdroidForkRoot")
@@ -78,8 +78,8 @@ class Init : CliktCommand() {
             repositoryMain = GitHubRepository.from(repo.parent),
             repositoryFDroidFork = fdroidRepoFork,
             workRoot = workRoot,
-            tuskyForkRoot = tuskyForkRoot,
-            tuskyMainRoot = File(workRoot, "tuskyMain"),
+            pachliForkRoot = pachliForkRoot,
+            pachliMainRoot = File(workRoot, "pachliMain"),
             fdroidForkRoot = fdroidForkRoot
         )
 

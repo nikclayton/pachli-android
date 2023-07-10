@@ -1,23 +1,23 @@
 /*
- * Copyright 2023 Tusky Contributors
+ * Copyright 2023 Pachli Association
  *
- * This file is a part of Tusky.
+ * This file is a part of Pachli.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License as published by the Free Software Foundation; either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tusky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * Pachli is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tusky; if not,
+ * You should have received a copy of the GNU General Public License along with Pachli; if not,
  * see <http://www.gnu.org/licenses>.
  */
 
 @file:UseSerializers(FileSerializer::class, UrlSerializer::class)
 
-package app.tusky.mkrelease
+package app.pachli.mkrelease
 
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
@@ -44,11 +44,11 @@ data class Config(
     /** Path to use as the root to create other working directories */
     val workRoot: File,
 
-    /** Path to the root of the Tusky repo clone from the fork */
-    val tuskyForkRoot: File,
+    /** Path to the root of the Pachli repo clone from the fork */
+    val pachliForkRoot: File,
 
-    /** Path to the root of the Tusky repo clone from the main repo */
-    val tuskyMainRoot: File,
+    /** Path to the root of the Pachli repo clone from the main repo */
+    val pachliMainRoot: File,
 
     /** Path to the root of the F-Droid repo clone from the fork */
     val fdroidForkRoot: File

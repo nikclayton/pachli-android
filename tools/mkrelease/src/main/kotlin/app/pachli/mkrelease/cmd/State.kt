@@ -1,27 +1,27 @@
 /*
- * Copyright 2023 Tusky Contributors
+ * Copyright 2023 Pachli Association
  *
- * This file is a part of Tusky.
+ * This file is a part of Pachli.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License as published by the Free Software Foundation; either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tusky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * Pachli is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tusky; if not,
+ * You should have received a copy of the GNU General Public License along with Pachli; if not,
  * see <http://www.gnu.org/licenses>.
  */
 
-package app.tusky.mkrelease.cmd
+package app.pachli.mkrelease.cmd
 
-import app.tusky.mkrelease.CONFIG_FILE
-import app.tusky.mkrelease.Config
-import app.tusky.mkrelease.GlobalFlags
-import app.tusky.mkrelease.ReleaseSpec
-import app.tusky.mkrelease.SPEC_FILE
+import app.pachli.mkrelease.CONFIG_FILE
+import app.pachli.mkrelease.Config
+import app.pachli.mkrelease.GlobalFlags
+import app.pachli.mkrelease.ReleaseSpec
+import app.pachli.mkrelease.SPEC_FILE
 import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
 import com.github.ajalt.clikt.core.CliktCommand
@@ -66,6 +66,8 @@ class State : CliktCommand(name = "state") {
         releaseSpec.pullRequest?.let {
             println("  Pull request: $it")
         }
+
+        println(releaseSpec.asReleaseComment())
 
         return
     }

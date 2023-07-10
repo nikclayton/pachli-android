@@ -1,26 +1,26 @@
 /*
- * Copyright 2023 Tusky Contributors
+ * Copyright 2023 Pachli Association
  *
- * This file is a part of Tusky.
+ * This file is a part of Pachli.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License as published by the Free Software Foundation; either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tusky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * Pachli is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tusky; if not,
+ * You should have received a copy of the GNU General Public License along with Pachli; if not,
  * see <http://www.gnu.org/licenses>.
  */
 
-package app.tusky.mkrelease
+package app.pachli.mkrelease
 
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class TuskyVersion : Comparable<TuskyVersion> {
+sealed class PachliVersion : Comparable<PachliVersion> {
     abstract val major: Int
     abstract val minor: Int
     abstract val versionCode: Int
@@ -28,7 +28,7 @@ sealed class TuskyVersion : Comparable<TuskyVersion> {
     open fun versionName() = "$major.$minor"
     open fun versionTag() = "v$major.$minor"
 
-    override fun compareTo(other: TuskyVersion): Int {
+    override fun compareTo(other: PachliVersion): Int {
         val result = compareByMajorMinorType(other)
 
         if (result != versionCode.compareTo(other.versionCode)) {
@@ -38,7 +38,7 @@ sealed class TuskyVersion : Comparable<TuskyVersion> {
         return result
     }
 
-    private fun compareByMajorMinorType(other: TuskyVersion): Int {
+    private fun compareByMajorMinorType(other: PachliVersion): Int {
         if (this == other) return 0
 
         // Major version number always wins
@@ -90,7 +90,7 @@ sealed class TuskyVersion : Comparable<TuskyVersion> {
         override val major: Int,
         override val minor: Int,
         override val versionCode: Int
-    ) : TuskyVersion()
+    ) : PachliVersion()
 
     @Serializable
     data class Beta(
@@ -98,7 +98,7 @@ sealed class TuskyVersion : Comparable<TuskyVersion> {
         override val minor: Int,
         val beta: Int,
         override val versionCode: Int
-    ) : TuskyVersion() {
+    ) : PachliVersion() {
         override fun versionName() = "$major.$minor beta $beta"
         override fun versionTag() = "v$major.$minor-beta.$beta"
 
@@ -116,7 +116,7 @@ sealed class TuskyVersion : Comparable<TuskyVersion> {
         private val VERSION_REGEX = "^(\\d+)\\.(\\d+)$".toRegex()
         private val VERSION_BETA_REGEX = "^(\\d+)\\.(\\d+) beta (\\d+)$".toRegex()
 
-        fun from(versionName: String, versionCode: Int): TuskyVersion? {
+        fun from(versionName: String, versionCode: Int): PachliVersion? {
             VERSION_REGEX.matchEntire(versionName)?.let { result ->
                 return Release(
                     major = result.groups[1]!!.value.toInt(),

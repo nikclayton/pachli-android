@@ -1,25 +1,25 @@
 /*
- * Copyright 2023 Tusky Contributors
+ * Copyright 2023 Pachli Association
  *
- * This file is a part of Tusky.
+ * This file is a part of Pachli.
  *
  * This program is free software; you can redistribute it and/or modify it under the terms of the
  * GNU General Public License as published by the Free Software Foundation; either version 3 of the
  * License, or (at your option) any later version.
  *
- * Tusky is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+ * Pachli is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
  * the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
  * Public License for more details.
  *
- * You should have received a copy of the GNU General Public License along with Tusky; if not,
+ * You should have received a copy of the GNU General Public License along with Pachli; if not,
  * see <http://www.gnu.org/licenses>.
  */
 
 @file:UseSerializers(UrlSerializer::class)
 
-package app.tusky.mkrelease
+package app.pachli.mkrelease
 
-import app.tusky.mkrelease.cmd.ReleaseStep
+import app.pachli.mkrelease.cmd.ReleaseStep
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
@@ -51,13 +51,13 @@ data class ReleaseSpec(
     val releaseType: ReleaseType,
 
     /** The full release we're moving towards */
-//    val finalVersion: TuskyVersion.Release,
+//    val finalVersion: PachliVersion.Release,
 
     /** The previous release */
-    val prevVersion: TuskyVersion,
+    val prevVersion: PachliVersion,
 
     /** The version being released now */
-    val thisVersion: TuskyVersion? = null,
+    val thisVersion: PachliVersion? = null,
 
     /** The next release step. Null if no steps carried out */
     val nextStep: ReleaseStep? = null,
@@ -72,26 +72,26 @@ data class ReleaseSpec(
 
     /** Branch name for this this version */
     fun releaseBranch() = when (thisVersion) {
-        is TuskyVersion.Beta -> "${trackingIssue.number}-${thisVersion.major}.${thisVersion.minor}-b${thisVersion.beta}"
-        is TuskyVersion.Release -> "${trackingIssue.number}-${thisVersion.major}.${thisVersion.minor}"
+        is PachliVersion.Beta -> "${trackingIssue.number}-${thisVersion.major}.${thisVersion.minor}-b${thisVersion.beta}"
+        is PachliVersion.Release -> "${trackingIssue.number}-${thisVersion.major}.${thisVersion.minor}"
         else -> throw(Exception("releaseBranch() without setting thisVersion first"))
     }
 
     /**
      * FDroid branch for this version
      *
-     * Since there may be many branches from other apps, prepending the Tusky package ID
+     * Since there may be many branches from other apps, prepending the Pachli package ID
      * seems like a good idea.
      */
     fun fdroidReleaseBranch(): String {
         val branch = releaseBranch()
-        return "com.keylesspalace.tusky-$branch"
+        return "app.pachli-$branch"
     }
 
     /** Git tag to use for this version */
     fun releaseTag() = when (thisVersion) {
-        is TuskyVersion.Beta -> "v${thisVersion.major}.${thisVersion.minor}-beta.${thisVersion.beta}"
-        is TuskyVersion.Release -> "v${thisVersion.major}.${thisVersion.minor}"
+        is PachliVersion.Beta -> "v${thisVersion.major}.${thisVersion.minor}-beta.${thisVersion.beta}"
+        is PachliVersion.Release -> "v${thisVersion.major}.${thisVersion.minor}"
         else -> throw(Exception("releaseTag() without setting thisVersion first"))
     }
 
@@ -109,10 +109,21 @@ data class ReleaseSpec(
 
     /** Title of this release on the Github "Releases" page */
     fun githubReleaseName() = when (thisVersion) {
-        is TuskyVersion.Beta -> "Tusky ${thisVersion.major}.${thisVersion.minor} beta ${thisVersion.beta}"
-        is TuskyVersion.Release -> "Tusky ${thisVersion.major}.${thisVersion.minor}"
+        is PachliVersion.Beta -> "Pachli ${thisVersion.major}.${thisVersion.minor} beta ${thisVersion.beta}"
+        is PachliVersion.Release -> "Pachli ${thisVersion.major}.${thisVersion.minor}"
         else -> throw(Exception("githubReleaseName() without setting thisVersion first"))
     }
+
+    fun asReleaseComment(): String {
+        return """
+            # ${prevVersion.versionName()} -> ${thisVersion?.versionName()}
+
+            - ${asCheckbox(pullRequest)} Prep the release code changes
+            - [ ] Create GitHub release
+        """.trimIndent()
+    }
+
+    private fun asCheckbox(v: Any?) = "[${v?.let { "x" } ?: " "}]"
 
     companion object {
         @OptIn(ExperimentalSerializationApi::class)
