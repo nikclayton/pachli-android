@@ -36,6 +36,7 @@ dependencyResolutionManagement {
         }
         mavenCentral()
         maven("https://jitpack.io")
+        maven { url = uri("https://repo.gradle.org/gradle/libs-releases") }
     }
 }
 
@@ -89,6 +90,7 @@ include(":feature:suggestions")
 include(":tools")
 include(":tools:fmtsql")
 include(":tools:mklanguages")
+include(":tools:mkrelease")
 include(":tools:mkserverversions")
 include(":tools:mvstring")
 include(":checks")
