@@ -158,7 +158,8 @@ fun getChangelogHighlights(changelog: File, nextVersionName: String): Changes {
 }
 
 /**
- * Creates fastlane files that link to the release notes.
+ * Creates fastlane files that link to the release notes in different
+ * languages.
  *
  * @param config
  * @param spec
@@ -167,6 +168,16 @@ fun getChangelogHighlights(changelog: File, nextVersionName: String): Changes {
  * root.
  */
 fun createFastlanes(config: Config, spec: ReleaseSpec): MutableList<String> {
+    // Fastlane file content looks like:
+    //
+    // ---
+    // Pachli $version
+    //
+    // $prefix https://github.com/pachli/pachli-android/...
+    // ---
+    //
+    // This maps from the language code to the $prefix, which should
+    // be translation of "See" into each language.
     val linkPrefixByLanguage = mapOf(
         "de-DE" to "Siehe",
         "en-US" to "See",
@@ -175,6 +186,7 @@ fun createFastlanes(config: Config, spec: ReleaseSpec): MutableList<String> {
         "fr-FR" to "Voir",
         "ga" to "Féach",
         "lv" to "Skatīt",
+        "nn" to "Sjå",
         "pl-PL" to "Zobacz",
         "sk" to "Pozri",
         "ta-IN" to "பார்க்கவும்",
