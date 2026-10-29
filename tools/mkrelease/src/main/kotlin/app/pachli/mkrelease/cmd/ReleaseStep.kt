@@ -37,6 +37,7 @@ import app.pachli.mkrelease.getActualRefObjectId
 import app.pachli.mkrelease.getChangelog
 import app.pachli.mkrelease.getGradle
 import app.pachli.mkrelease.hasBranch
+import app.pachli.mkrelease.hasTag
 import app.pachli.mkrelease.info
 import app.pachli.mkrelease.message
 import com.android.builder.model.v2.models.AndroidDsl
@@ -454,6 +455,8 @@ data object CreateReleaseBranch : ReleaseStep() {
 
 class BranchMissing(message: String) : Exception(message)
 
+class TagMissing(message: String) : Exception(message)
+
 @Serializable
 data object UpdateFilesForRelease : ReleaseStep() {
     override fun run(t: Terminal, config: Config, spec: ReleaseSpec): ReleaseSpec? {
@@ -492,15 +495,28 @@ data object UpdateFilesForRelease : ReleaseStep() {
                 ),
         )
 
-        // TODO: Check that spec.prevVersion.versionTag exists, to provide a better
-        // error message here. If you don't do this the git.log() command a few lines
-        // later dies with "findRef(...) must not be null"
+        val prevVersionTag = spec.prevVersion.versionTag()
+        t.info("- Checking $prevVersionTag exists")
+        if (!git.hasTag("refs/tags/$prevVersionTag")) {
+            // Tag is not present on origin. Probable fix is to check out origin, add
+            // upstream as a remote, fetch all the tags from upstream, then push back
+            // to origin.
+            // ---
+            // mkdir p
+            // cd p
+            // git clone https://github.com/nikclayton/pachli-android.git
+            // cd pachli-android
+            // git remote add upstream https://github.com/pachli/pachli-android.git
+            // git fetch --tags upstream
+            // git push --tags
+            throw TagMissing("Tag $prevVersionTag should exist but is missing, see code comments for more")
+        }
 
         // Construct the initial change log by looking for conventional commits
         // with type 'feat' and 'fix'.
         val changelogEntries = git.log()
             .addRange(
-                git.getActualRefObjectId(spec.prevVersion.versionTag()),
+                git.getActualRefObjectId(prevVersionTag),
                 git.getActualRefObjectId(spec.sourceBranch),
             )
             .info(t).call().mapNotNull {

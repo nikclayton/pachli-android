@@ -91,6 +91,8 @@ fun Git.ensureClean(t: Terminal) {
 
 fun Git.hasBranch(branch: String) = this.branchList().call().indexOfFirst { it.name == branch } != -1
 
+fun Git.hasTag(tagName: String) = this.tagList().call().indexOfFirst { it.name == tagName } != -1
+
 fun RevCommit.message(): String {
     // Prepare the pieces
     val justTheAuthorNoTime: String =

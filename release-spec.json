@@ -1,15 +1,13 @@
 {
     "trackingIssue": {
-        "url": "https://x/"
+        "url": "https://x"
     },
-    "releaseType": "PATCH",
+    "releaseType": "MINOR",
     "prevVersion": {
         "type": "app.pachli.mkrelease.PachliVersion.Release",
         "major": 3,
-        "minor": 9,
-        "patch": 1,
-        "versionCode": 56
-    },
-    "sourceBranch": "391-fixes",
-    "releaseLocalDate": "2026-10-05"
+        "minor": 10,
+        "patch": 0,
+        "versionCode": 57
+    }
 }

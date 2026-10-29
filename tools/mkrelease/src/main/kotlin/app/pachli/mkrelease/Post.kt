@@ -48,6 +48,7 @@ val translatorDisplay = mapOf(
     "github@bjoernengel.de" to "@BjoernEngel@social.anoxinon.de",
     "182783629+doctorreditshere@users.noreply.github.com" to "@alkaf@pixelfed.fr",
     "aindriu80@gmail.com" to "@aindriu@mastodon.ie",
+    "aindriu80@users.noreply.hosted.weblate.org" to "@aindriu@mastodon.ie",
     "boffire@users.noreply.hosted.weblate.org" to "@ButterflyOfFire@mstdn.fr",
     "Gateway_31@protonmail.com" to "@Vac@crumb.lt",
     "weblate@turtle.garden" to "", // "Sunniva Løvstad",
@@ -57,6 +58,7 @@ val translatorDisplay = mapOf(
     "rastislav.podracky@outlook.com" to "@Russssty@mastodon.social",
     "russssty@users.noreply.hosted.weblate.org" to "@Russssty@mastodon.social",
     "jumase@disroot.org" to "", // ""Juan M Sevilla",
+    "jumase@users.noreply.hosted.weblate.org" to "", // ""Juan M Sevilla",
     "jens@persson.cx" to "@MrShark@mathstodon.xyz",
     "anishprabu.t@gmail.com" to "", // ""தமிழ்நேரம்",
     "yurtpage+weblate@gmail.com" to "", // "Yurt Page",
@@ -69,6 +71,7 @@ val translatorDisplay = mapOf(
     "kachelkaiser@htpst.de" to "@Kachelkaiser@social.tchncs.de",
     "realzero@protonmail.com" to "@BryanGreyson@social.tchncs.de",
     "terrylaire@gmail.com" to "@terrylaire@framapiaf.org",
+    "tl@users.noreply.hosted.weblate.org" to "@terrylaire@framapiaf.org",
     "hc520520520@gmail.com" to "", // ""
     "lwgph@hotmail.com" to "@Lwgph@dftba.club",
     "coool@mail.lv" to "@Coool@toot.lv",
