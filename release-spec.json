@@ -6,8 +6,8 @@
     "prevVersion": {
         "type": "app.pachli.mkrelease.PachliVersion.Release",
         "major": 3,
-        "minor": 10,
+        "minor": 11,
         "patch": 0,
-        "versionCode": 57
+        "versionCode": 58
     }
 }

@@ -64,11 +64,13 @@ val translatorDisplay = mapOf(
     "yurtpage+weblate@gmail.com" to "", // "Yurt Page",
     "tcloer@mac.com" to "@teezeh@ieji.de",
     "Edgars+Weblate@gaitenis.id.lv" to "", // "Edgars Andersons",
+    "edgarsons@users.noreply.hosted.weblate.org" to "", // "Edgars Andersons",
     "jrthwlate@users.noreply.hosted.weblate.org" to "Priit Jõerüüt",
     "kalle.kniivila@gmail.com" to "@kallekn@mastodonsweden.se",
     "weblate.delirium794@passmail.net" to "", // "Dizro"
     "correoxm@disroot.org" to "", // ?
     "kachelkaiser@htpst.de" to "@Kachelkaiser@social.tchncs.de",
+    "kachelkaiser@users.noreply.hosted.weblate.org" to "@Kachelkaiser@social.tchncs.de",
     "realzero@protonmail.com" to "@BryanGreyson@social.tchncs.de",
     "terrylaire@gmail.com" to "@terrylaire@framapiaf.org",
     "tl@users.noreply.hosted.weblate.org" to "@terrylaire@framapiaf.org",
@@ -82,6 +84,8 @@ val translatorDisplay = mapOf(
     "vv@muibox.de" to "",
     "arifpedia@gmail.com" to "",
     "kraks@users.noreply.hosted.weblate.org" to "@kraks@oslo.town",
+    "guillermo-mora@users.noreply.hosted.weblate.org" to "@guimor@mastodon.social",
+    "thomas-n@users.noreply.hosted.weblate.org" to "",
 )
 
 /**
